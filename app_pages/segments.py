@@ -76,12 +76,12 @@ if "avg_predicted" in g:
                     hovertemplate="%{x}<br>Avg. estimated risk %{y:.1%}<extra></extra>")
 layout(fig, height=380, legend=True, ytitle="Churn rate", xtitle=dim)
 fig.update_yaxes(tickformat=".0%", rangemode="tozero")
-st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 st.caption(f"Error bars: 95% Wilson interval. Cohorts with fewer than {min_n} customers are suppressed"
            + (f" ({len(hidden)} hidden)." if len(hidden) else "."))
 
 st.dataframe(g.rename(columns={"churn_rate": "observed churn", "avg_predicted": "avg est. risk"}),
-             hide_index=True, use_container_width=True,
+             hide_index=True, width="stretch",
              column_config={c: st.column_config.NumberColumn(format="%.3f")
                             for c in ["observed churn", "ci_low", "ci_high", "avg est. risk"]})
 
@@ -98,4 +98,4 @@ fig = go.Figure(go.Heatmap(
     hovertemplate="%{y} · %{x}<br>Observed churn %{z:.1%}<br>n = %{customdata:,}<extra></extra>",
     colorbar=dict(tickformat=".0%", outlinewidth=0, thickness=10)))
 layout(fig, height=280)
-st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})

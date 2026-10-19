@@ -28,7 +28,7 @@ with tab1:
         st.toast(f"Processed {run_once()} job(s)")
         st.rerun()
     view = jobs[jobs["job_type"].isin(types)] if types else jobs
-    st.dataframe(view, hide_index=True, use_container_width=True, height=380,
+    st.dataframe(view, hide_index=True, width="stretch", height=380,
                  column_config={"progress": st.column_config.ProgressColumn(min_value=0, max_value=1, format="%.0f%%")})
     if not view.empty:
         pick = st.selectbox("Inspect job", view["job_id"].tolist())
@@ -52,7 +52,7 @@ with tab2:
         sched["every"] = sched["interval_seconds"].map(lambda s: f"{s // 3600} h" if s >= 3600 else
                                                        f"{s // 60} min" if s >= 60 else f"{s} s")
         st.dataframe(sched[["name", "every", "enabled", "last_enqueued_at"]], hide_index=True,
-                     use_container_width=True, column_config={"enabled": st.column_config.CheckboxColumn()})
+                     width="stretch", column_config={"enabled": st.column_config.CheckboxColumn()})
         if common.can("manage_integrations"):
             c1, c2 = st.columns([2, 1])
             name = c1.selectbox("Schedule", sched["name"].tolist())
@@ -74,4 +74,4 @@ with tab3:
     if bj.empty:
         common.empty_state("No batch jobs", "")
     else:
-        st.dataframe(bj.drop(columns=["org_id"]), hide_index=True, use_container_width=True, height=380)
+        st.dataframe(bj.drop(columns=["org_id"]), hide_index=True, width="stretch", height=380)

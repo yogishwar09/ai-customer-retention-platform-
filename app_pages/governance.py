@@ -29,7 +29,7 @@ with tab1:
     st.dataframe(show[["version", "status", "algorithm", "test_pr_auc", "test_roc_auc", "brier", "threshold",
                        "gate_passed", "feedback_rows", "registered_at"]] if "feedback_rows" in show else
                  show.drop(columns=["_o", "history"], errors="ignore"),
-                 hide_index=True, use_container_width=True,
+                 hide_index=True, width="stretch",
                  column_config={"gate_passed": st.column_config.CheckboxColumn("Gate"),
                                 "test_pr_auc": st.column_config.NumberColumn("Test PR-AUC", format="%.3f"),
                                 "test_roc_auc": st.column_config.NumberColumn("Test ROC-AUC", format="%.3f"),
@@ -63,7 +63,7 @@ with tab1:
                 st.rerun()
         if entry.get("history"):
             st.markdown("<div class='muted'>History</div>", unsafe_allow_html=True)
-            st.dataframe(pd.DataFrame(entry["history"]).iloc[::-1], hide_index=True, use_container_width=True)
+            st.dataframe(pd.DataFrame(entry["history"]).iloc[::-1], hide_index=True, width="stretch")
     with c2.container(border=True):
         st.markdown("**Retrain**")
         st.caption("Queues a training job on the worker: reproduces the pipeline, optionally adds this "
@@ -101,7 +101,7 @@ with tab1:
         fig.add_scatter(x=[0, 1], y=[0, 1], mode="lines", line=dict(color="#C3C2B7", dash="dot", width=1),
                         hoverinfo="skip")
         layout(fig, height=320, xtitle="Champion probability", ytitle="Challenger probability")
-        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
     with st.expander("Production model metadata"):
         st.json(svc.model.metadata)
@@ -138,7 +138,7 @@ with tab3:
                       + (" AND any of: " + ", ".join(f"{c['feature']} {c['op']} {c['value']}"
                                                      for c in a["any_of"]) if a.get("any_of") else ""),
     } for a in pb["actions"]])
-    st.dataframe(acts, hide_index=True, use_container_width=True)
+    st.dataframe(acts, hide_index=True, width="stretch")
     st.caption("Rules live in configs/playbooks.yaml and are validated against the data contract in CI. "
                "Effectiveness values are assumptions until measured in Experiments.")
     st.markdown("**Runtime settings**")
@@ -147,7 +147,7 @@ with tab3:
 with tab4:
     st.markdown(f"Schema version **{SCHEMA_VERSION}**. Every channel (UI, batch, API, jobs, training) validates "
                 "through the same contract.")
-    st.dataframe(data_dictionary(), hide_index=True, use_container_width=True)
+    st.dataframe(data_dictionary(), hide_index=True, width="stretch")
 
 with tab5:
     log = db.audit_log(2000)
@@ -161,7 +161,7 @@ with tab5:
             log = log[log["event_type"].isin(types)]
         if actors:
             log = log[log["actor"].isin(actors)]
-        st.dataframe(log.drop(columns=["org_id"]), hide_index=True, use_container_width=True, height=420)
+        st.dataframe(log.drop(columns=["org_id"]), hide_index=True, width="stretch", height=420)
         if common.can("export"):
             st.download_button("Export audit log (CSV)", log.to_csv(index=False).encode(), "audit_log.csv", "text/csv")
         st.caption("Audit events store actor, action and target ids only - not customer feature rows. "

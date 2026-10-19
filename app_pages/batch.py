@@ -30,7 +30,7 @@ if template.exists():
     c2.download_button("Download CSV template", template.read_bytes(), "retentioniq_template.csv", "text/csv")
 
 with st.expander("Data dictionary (required columns)"):
-    st.dataframe(data_dictionary(), hide_index=True, use_container_width=True)
+    st.dataframe(data_dictionary(), hide_index=True, width="stretch")
 
 raw_bytes, filename = None, None
 if upload is not None:
@@ -62,7 +62,7 @@ if len(df) > limits["max_rows"]:
     st.stop()
 
 st.markdown("**2 · Preview & column mapping**")
-st.dataframe(df.head(5), use_container_width=True, hide_index=True)
+st.dataframe(df.head(5), width="stretch", hide_index=True)
 try:
     result = validate_frame(df)
 except SchemaError as exc:
@@ -88,14 +88,14 @@ common.kpi_row([
 ])
 if not result.rejected.empty:
     with st.expander(f"Rejected rows ({len(result.rejected)})", expanded=True):
-        st.dataframe(result.rejected[["row_number", "errors"]], hide_index=True, use_container_width=True)
+        st.dataframe(result.rejected[["row_number", "errors"]], hide_index=True, width="stretch")
         st.download_button("Download error report (CSV)", result.rejected.to_csv(index=False).encode(),
                            f"{filename.rsplit('.', 1)[0]}_errors.csv", "text/csv")
 warn_rows = [(i, w) for i, w in result.row_warnings.items() if w]
 if warn_rows:
     with st.expander(f"Warnings ({len(warn_rows)})"):
         st.dataframe(pd.DataFrame([{"accepted_row": i + 1, "warnings": "; ".join(w)} for i, w in warn_rows]),
-                     hide_index=True, use_container_width=True)
+                     hide_index=True, width="stretch")
 if s["rows_accepted"] == 0:
     st.error("No valid rows to score.")
     st.stop()
@@ -169,7 +169,7 @@ if res and res[0] == filename:
     st.dataframe(out[["customerID", "churn_probability", "risk_tier", "reason_codes", "recommended_action",
                       "data_quality_status", "model_version", "scored_at"]]
                  .sort_values("churn_probability", ascending=False),
-                 hide_index=True, use_container_width=True, height=360,
+                 hide_index=True, width="stretch", height=360,
                  column_config={"churn_probability": st.column_config.ProgressColumn(
                      "Est. churn risk", format="%.2f", min_value=0, max_value=1)})
     st.download_button("Download scored results (CSV)", out.to_csv(index=False).encode(),
@@ -178,5 +178,5 @@ if res and res[0] == filename:
         with st.expander("Drift of this file vs. training data"):
             from retentioniq.data.schema import FEATURE_COLUMNS
             drift = svc.drift(out[FEATURE_COLUMNS], out["churn_probability"].to_numpy())
-            st.dataframe(drift, hide_index=True, use_container_width=True,
+            st.dataframe(drift, hide_index=True, width="stretch",
                          column_config={"psi": st.column_config.NumberColumn("PSI", format="%.3f")})

@@ -14,7 +14,7 @@ common.require("manage_users")
 tab1, tab2, tab3 = st.tabs(["Users", "API keys", "Roles & permissions"])
 with tab1:
     users = pd.DataFrame(acc.list_users(me.org_id))
-    st.dataframe(users.drop(columns=["user_id"]), hide_index=True, use_container_width=True,
+    st.dataframe(users.drop(columns=["user_id"]), hide_index=True, width="stretch",
                  column_config={"active": st.column_config.CheckboxColumn()})
     c1, c2 = st.columns(2)
     with c1.form("invite", border=True):
@@ -59,7 +59,7 @@ with tab2:
     if keys.empty:
         common.empty_state("No API keys", "")
     else:
-        st.dataframe(keys.drop(columns=["key_id"]), hide_index=True, use_container_width=True)
+        st.dataframe(keys.drop(columns=["key_id"]), hide_index=True, width="stretch")
     c1, c2 = st.columns(2)
     with c1.form("newkey", border=True):
         st.markdown("**Create API key**")
@@ -91,6 +91,6 @@ with tab3:
     matrix = pd.DataFrame([{"permission": p.replace("_", " "),
                             **{r: "✓" if rank[r] >= rank[m] else "" for r in ROLES}}
                            for p, m in PERMISSIONS.items()])
-    st.dataframe(matrix, hide_index=True, use_container_width=True)
+    st.dataframe(matrix, hide_index=True, width="stretch")
     st.caption("Permissions are enforced server-side in the API and repository layer; hidden buttons are only a "
                "convenience.")

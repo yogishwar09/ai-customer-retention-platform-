@@ -28,7 +28,7 @@ with tab1:
     if df.empty:
         common.empty_state("No webhooks yet", "Create one below. Use <code>sandbox://crm</code> to try it safely.")
     else:
-        st.dataframe(df, hide_index=True, use_container_width=True,
+        st.dataframe(df, hide_index=True, width="stretch",
                      column_config={"active": st.column_config.CheckboxColumn("Active")})
         c1, c2, c3 = st.columns([2, 1, 1])
         pick = c1.selectbox("Webhook", df["webhook_id"].tolist(),
@@ -80,7 +80,7 @@ with tab2:
     else:
         status = st.multiselect("Status", sorted(d["status"].unique()), default=[])
         view = d[d["status"].isin(status)] if status else d
-        st.dataframe(view, hide_index=True, use_container_width=True, height=380)
+        st.dataframe(view, hide_index=True, width="stretch", height=380)
         dead = d[d["status"] == "dead"]
         c1, c2 = st.columns([2, 1])
         if not dead.empty:
@@ -102,7 +102,7 @@ with tab3:
     else:
         inbox["summary"] = inbox["payload"].map(lambda p: json.dumps(json.loads(p)["data"])[:140])
         st.dataframe(inbox[["received_at", "event_type", "signature_valid", "delivery_count", "idempotency_key",
-                            "summary"]], hide_index=True, use_container_width=True, height=380,
+                            "summary"]], hide_index=True, width="stretch", height=380,
                      column_config={"signature_valid": st.column_config.CheckboxColumn("Signature OK")})
 
 with tab4:
@@ -115,7 +115,7 @@ with tab4:
     processed = sorted((folder / "processed").glob("*.csv"), reverse=True) if (folder / "processed").exists() else []
     if processed:
         st.dataframe(pd.DataFrame({"processed file": [p.name for p in processed[:50]]}), hide_index=True,
-                     use_container_width=True)
+                     width="stretch")
     if st.button("Copy the sample file into the inbox (demo)"):
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "sample_import.csv").write_bytes((config.SAMPLES_DIR / "batch_clean.csv").read_bytes())

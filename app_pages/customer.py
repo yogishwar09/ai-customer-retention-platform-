@@ -75,12 +75,12 @@ with mid:
                 f"Top-3 driver stability {stability['score']:.2f} ({stab}). Contributions explain the "
                 f"model's output, not what causes churn.</div></div>", unsafe_allow_html=True)
     if len(history) > 1:
-        fig = go.Figure(go.Scatter(x=pd.to_datetime(history["scored_at"]), y=history["churn_probability"],
+        fig = go.Figure(go.Scatter(x=pd.to_datetime(history["scored_at"], format="ISO8601"), y=history["churn_probability"],
                                    mode="lines+markers", line=dict(color=SERIES[0], width=2),
                                    marker=dict(size=8), hovertemplate="%{x|%d %b %H:%M}<br>%{y:.1%}<extra></extra>"))
         layout(fig, title="Score history", height=220, ytitle="Est. churn risk")
         fig.update_yaxes(range=[0, 1], tickformat=".0%")
-        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
     else:
         st.caption("One score stored so far - history appears after rescoring.")
 

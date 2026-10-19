@@ -79,3 +79,17 @@ def test_blob_store_blocks_traversal(tmp_path):
         s.get("local://../../etc/passwd")
     uri = s.put("org/ok file;rm.csv", b"x")
     assert s.get(uri) == b"x" and ";" not in uri
+
+
+def test_prune_keeps_user_jobs(trained):
+    from sqlalchemy import text
+    q = JobQueue()
+    old_sched = q.enqueue("dispatch_webhooks", {}, created_by="scheduler")
+    user_job = q.enqueue("batch_score", {}, created_by="agent@demo.com")
+    for jid in (old_sched, user_job):
+        q.complete(jid)
+    with q.engine.begin() as c:
+        c.execute(text("UPDATE jobs SET finished_at = '2000-01-01T00:00:00+00:00' WHERE job_id IN (:a, :b)"),
+                  dict(a=old_sched, b=user_job))
+    assert q.prune() >= 1
+    assert q.get(old_sched) is None and q.get(user_job) is not None

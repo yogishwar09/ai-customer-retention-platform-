@@ -52,7 +52,7 @@ def login_view() -> None:
         with st.form("login", border=True):
             email = st.text_input("Username or email", autocomplete="username", placeholder="admin")
             password = st.text_input("Password", type="password", autocomplete="current-password")
-            submitted = st.form_submit_button("Sign in", type="primary", use_container_width=True)
+            submitted = st.form_submit_button("Sign in", type="primary", width="stretch")
         if submitted:
             try:
                 p = accounts().authenticate(email, password)
@@ -170,7 +170,7 @@ def sidebar() -> None:
             f"<div class='who'><div class='who-org'>{html.escape(p.org_name)}</div>"
             f"<div class='who-user'>{html.escape(p.actor)}</div>"
             f"<span class='who-role'>{html.escape(p.role)}</span></div>", unsafe_allow_html=True)
-        if st.button("Sign out", use_container_width=True):
+        if st.button("Sign out", width="stretch"):
             logout()
             st.rerun()
         trust_panel()

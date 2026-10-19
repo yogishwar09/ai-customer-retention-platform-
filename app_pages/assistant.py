@@ -20,7 +20,7 @@ examples = ["Revenue at risk by contract", "How many high risk fiber customers?"
             "Retention rate by experiment arm"]
 cols = st.columns(3)
 for i, ex in enumerate(examples):
-    if cols[i % 3].button(ex, use_container_width=True, key=f"ex{i}"):
+    if cols[i % 3].button(ex, width="stretch", key=f"ex{i}"):
         st.session_state["assistant_q"] = ex
 question = st.text_input("Your question", key="assistant_q", placeholder="e.g. revenue at risk by payment method")
 
@@ -50,13 +50,13 @@ if question:
                                customdata=shown["n"], hovertemplate="%{y}<br>%{text}<br>n = %{customdata:,}<extra></extra>"))
         layout(fig, height=max(220, 44 * len(shown) + 60), xtitle=METRICS[metric])
         fig.update_xaxes(range=[0, shown["value"].max() * 1.25] if len(shown) else None)
-        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
         st.dataframe(table.assign(value=[fmt(v) if v == v else "suppressed" for v in table["value"]]),
-                     hide_index=True, use_container_width=True)
+                     hide_index=True, width="stretch")
         if res["suppressed"]:
             st.caption(f"{res['suppressed']} group(s) suppressed for having too few records.")
 
 with st.expander("Recent questions in your organisation"):
     hist = db.query_df("SELECT asked_at, actor, question, parser, status FROM assistant_queries WHERE org_id = :org "
                        "ORDER BY asked_at DESC LIMIT 50")
-    st.dataframe(hist, hide_index=True, use_container_width=True)
+    st.dataframe(hist, hide_index=True, width="stretch")

@@ -51,7 +51,7 @@ with tab1:
                                hovertemplate="%{y} / %{x}: %{z}<extra></extra>"))
     layout(fig, height=230, title="Confusion matrix (test)")
     fig.update_yaxes(autorange="reversed", gridcolor="rgba(0,0,0,0)")
-    c1.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    c1.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
     grid = np.round(np.arange(0.05, 0.951, 0.01), 2)
     rows = [threshold_metrics(y, p, g) for g in grid]
@@ -69,7 +69,7 @@ with tab1:
            xtitle="Threshold", ytitle="Rate")
     fig.update_layout(hovermode="x unified")
     fig.update_yaxes(range=[0, 1.02])
-    c2.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    c2.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
 with tab2:
     c1, c2, c3 = st.columns(3)
@@ -81,7 +81,7 @@ with tab2:
                     name="model", hovertemplate="FPR %{x:.2f} · TPR %{y:.2f}<extra></extra>")
     layout(fig, height=320, title=f"ROC curve · AUC {t['roc_auc']:.3f}", xtitle="False positive rate",
            ytitle="True positive rate")
-    c1.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    c1.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
     pr = ev["curves"]["pr"]
     fig = go.Figure()
@@ -92,7 +92,7 @@ with tab2:
                     hovertemplate="Recall %{x:.2f} · Precision %{y:.2f}<extra></extra>")
     layout(fig, height=320, title=f"Precision-recall · AP {t['pr_auc']:.3f}", xtitle="Recall", ytitle="Precision")
     fig.update_yaxes(range=[0, 1.02])
-    c2.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    c2.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
     cal = pd.DataFrame(ev["calibration"])
     fig = go.Figure()
@@ -104,7 +104,7 @@ with tab2:
                     hovertemplate="Predicted %{x:.2f} → observed %{y:.2f}<br>n = %{customdata}<extra></extra>")
     layout(fig, height=320, title=f"Calibration (deciles) · Brier {t['brier']:.3f}",
            xtitle="Mean predicted probability", ytitle="Observed churn rate")
-    c3.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    c3.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
     st.caption("Points on the diagonal mean predicted probabilities match observed frequencies on the test set.")
 
 with tab3:
@@ -119,11 +119,11 @@ with tab3:
     layout(fig, height=340, title="Lift by risk decile (1 = highest risk)", xtitle="Decile", ytitle="Lift vs. random")
     fig.update_xaxes(dtick=1)
     fig.update_yaxes(range=[0, lift["lift"].max() * 1.2])
-    c1.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    c1.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
     c2.markdown("**Precision at top-K** (outreach capacity)")
     pk = pd.DataFrame([{"K (customers contacted)": int(k), "share who actually churned": v}
                        for k, v in t["precision_at_k"].items()])
-    c2.dataframe(pk, hide_index=True, use_container_width=True,
+    c2.dataframe(pk, hide_index=True, width="stretch",
                  column_config={"share who actually churned": st.column_config.ProgressColumn(
                      format="%.2f", min_value=0, max_value=1)})
     top2 = lift.iloc[1]["cumulative_capture"]
@@ -131,7 +131,7 @@ with tab3:
 
 with tab4:
     comp = pd.DataFrame(ev["comparison"])
-    st.dataframe(comp, hide_index=True, use_container_width=True, column_config={
+    st.dataframe(comp, hide_index=True, width="stretch", column_config={
         "cv_pr_auc_mean": st.column_config.NumberColumn("CV PR-AUC (train)", format="%.3f"),
         "cv_pr_auc_std": st.column_config.NumberColumn("± sd", format="%.3f"),
         "val_pr_auc": st.column_config.NumberColumn("Val PR-AUC", format="%.3f"),
@@ -146,7 +146,7 @@ with tab5:
     c1, c2 = st.columns([1.2, 1])
     sub = pd.DataFrame(ev["subgroups"])
     c1.markdown("**Subgroup performance (test set)**")
-    c1.dataframe(sub, hide_index=True, use_container_width=True,
+    c1.dataframe(sub, hide_index=True, width="stretch",
                  column_config={k: st.column_config.NumberColumn(format="%.3f")
                                 for k in ["prevalence", "roc_auc", "recall", "precision", "flagged_share"]})
     if "recall" in sub:
@@ -160,5 +160,5 @@ with tab5:
                            marker=dict(color=SERIES[0], cornerradius=4),
                            hovertemplate="%{y}<br>mean |contribution| %{x:.3f}<extra></extra>"))
     layout(fig, height=420, title="Global importance (mean |contribution|, test sample)", xtitle="Mean |contribution|")
-    c2.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    c2.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
     c2.caption(meta["explanation_method"] + ". Importance reflects the model, not causal effect.")

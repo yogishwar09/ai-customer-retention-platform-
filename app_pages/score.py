@@ -141,7 +141,7 @@ else:
     w2.caption("Orange = the customer's current value.")
 layout(fig, height=300, ytitle="Est. churn risk", xtitle=FIELD_BY_NAME[feature].label)
 fig.update_yaxes(range=[0, 1.05], tickformat=".0%")
-w2.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+w2.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
 with st.expander("Raw response (same contract as POST /v1/predictions)"):
     st.json({k: v for k, v in r.items() if k not in ("features",)})

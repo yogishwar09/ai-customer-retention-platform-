@@ -137,7 +137,9 @@ class JobQueue:
                               dict(n=name, i=int(interval)))
                 if not enabled:
                     continue
-                due = last is None or (pd.Timestamp(now) - pd.Timestamp(last)).total_seconds() >= interval
+                elapsed = (pd.to_datetime(now, format="ISO8601") - pd.to_datetime(last, format="ISO8601")
+                           ).total_seconds() if last is not None else None
+                due = last is None or elapsed >= interval
                 if not due:
                     continue
                 guard = "last_enqueued_at IS NULL" if last is None else "last_enqueued_at = :last"
@@ -147,7 +149,17 @@ class JobQueue:
                     enqueued.append(name)
         for name in enqueued:
             self.enqueue(name, {}, created_by="scheduler", max_attempts=1)
+        if enqueued:
+            self.prune()
         return enqueued
+
+    def prune(self, keep_days: int = 1) -> int:
+        """Housekeeping: drop successful routine scheduler jobs older than ``keep_days``.
+        User-submitted jobs and failures are kept for inspection."""
+        cutoff = now_iso(-keep_days * 86400)
+        with self.engine.begin() as c:
+            return c.execute(text("DELETE FROM jobs WHERE status = 'succeeded' AND created_by = 'scheduler' "
+                                  "AND finished_at < :c"), dict(c=cutoff)).rowcount
 
     def schedules(self) -> pd.DataFrame:
         with self.engine.connect() as c:

@@ -51,7 +51,7 @@ ORGS = [
 
 
 def _iso(dt: datetime) -> str:
-    return dt.isoformat(timespec="seconds")
+    return dt.isoformat(timespec="milliseconds")
 
 
 def _rolled_back(df: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:

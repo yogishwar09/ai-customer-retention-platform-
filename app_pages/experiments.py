@@ -33,7 +33,7 @@ with tab1:
     else:
         st.dataframe(lst[["name", "status", "action_code", "control_share", "min_detectable_effect", "started_at",
                           "created_by"]].fillna({"action_code": "all actions"}),
-                     hide_index=True, use_container_width=True)
+                     hide_index=True, width="stretch")
         pick = st.selectbox("Analyse", lst["experiment_id"].tolist(),
                             format_func=lambda i: lst.set_index("experiment_id").loc[i, "name"])
         a = exps.analyze(pick)
@@ -69,7 +69,7 @@ with tab1:
                           fillcolor="#EEF2F7", line_width=0, layer="below")
             layout(fig, height=160, xtitle="Difference in retention rate (shaded: smaller than the MDE)")
             fig.update_xaxes(tickformat="+.0%", zeroline=False)
-            st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+            st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
         if t["guardrail_events"] or c["guardrail_events"]:
             common.note(f"Guardrail events (opt-outs / declines): treatment {t['guardrail_events']}, "
                         f"control {c['guardrail_events']}.", "warn")
@@ -165,8 +165,8 @@ with tab3:
         layout(fig, height=380, legend=True, title="Qini curve (simulated test split)",
                xtitle="Share of customers targeted", ytitle="Incremental customers retained")
         fig.update_xaxes(tickformat=".0%")
-        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
-        st.dataframe(sim["segments"], hide_index=True, use_container_width=True,
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+        st.dataframe(sim["segments"], hide_index=True, width="stretch",
                      column_config={c: st.column_config.NumberColumn(format="%.3f")
                                     for c in ["avg_predicted_uplift", "avg_true_uplift", "avg_base_churn"]})
         st.caption("Persuadables respond to outreach; sleeping dogs are made worse by it; lost causes and sure "

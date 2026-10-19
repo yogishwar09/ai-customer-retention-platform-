@@ -49,7 +49,7 @@ else:
     alerts = pd.DataFrame(s["alerts"])
     alerts["severity"] = alerts["severity"].map({"high": "▲ High", "medium": "◆ Medium"})
     st.dataframe(alerts[["severity", "signal", "message", "owner", "runbook"]], hide_index=True,
-                 use_container_width=True)
+                 width="stretch")
 
 tab1, tab2, tab3, tab4 = st.tabs(["Data drift", "Volume & quality", "Delayed-label performance",
                                   "Impact (experiment)"])
@@ -74,9 +74,9 @@ with tab1:
         layout(fig, height=520, title=f"PSI vs. training reference · {s['window']}",
                xtitle="PSI")
         c1, c2 = st.columns([1.4, 1])
-        c1.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+        c1.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
         c2.dataframe(drift[["feature", "psi", "status_label", "reference", "current"]], hide_index=True,
-                     use_container_width=True, height=520,
+                     width="stretch", height=520,
                      column_config={"psi": st.column_config.NumberColumn("PSI", format="%.3f"),
                                     "status_label": "Status"})
         st.caption("Dotted lines mark the warning (0.10) and alert (0.25) thresholds. PSI < 0.10 stable · 0.10-0.25 moderate · > 0.25 significant. Drift is a reason to "
@@ -99,7 +99,7 @@ with tab2:
                                marker=dict(color=SERIES[0], cornerradius=4),
                                hovertemplate="%{x|%d %b}: %{y:,} predictions<extra></extra>"))
         layout(fig, height=280, title="Predictions per day", ytitle="Predictions")
-        c1.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+        c1.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
         fig = go.Figure(go.Scatter(x=pd.to_datetime(daily["day"]), y=daily["mean_p"], mode="lines+markers",
                                    line=dict(color=SERIES[0], width=2), marker=dict(size=8),
                                    hovertemplate="%{x|%d %b}: mean %{y:.3f}<extra></extra>"))
@@ -109,13 +109,13 @@ with tab2:
                                showarrow=False, xanchor="right", yanchor="bottom", font=dict(size=11))
         layout(fig, height=280, title="Mean estimated risk per day", ytitle="Mean score")
         fig.update_yaxes(range=[0, max(0.6, daily["mean_p"].max() * 1.2)])
-        c2.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+        c2.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
     jobs = db.batch_jobs()
     st.markdown("**Batch jobs**")
     if jobs.empty:
         st.caption("No stored batch jobs yet.")
     else:
-        st.dataframe(jobs, hide_index=True, use_container_width=True)
+        st.dataframe(jobs, hide_index=True, width="stretch")
 
 with tab3:
     if perf["status"] != "ok":
@@ -134,7 +134,7 @@ with tab3:
         layout(fig, height=320, legend=True)
         fig.update_layout(barmode="group", bargroupgap=0.08)
         fig.update_yaxes(range=[0, 1])
-        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
         st.caption(f"Observed churn among labelled customers {perf['observed_churn_rate']:.1%} vs mean "
                    f"estimated risk {perf['mean_predicted']:.1%}. Labels arrive after the score; only "
                    "customers with a label are included.")
@@ -173,7 +173,7 @@ with tab4:
                          "treatment outcomes": a["arms"]["treatment"]["with_outcome"],
                          "control outcomes": a["arms"]["control"]["with_outcome"],
                          "difference": t.get("difference"), "p_value": t.get("p_value")})
-        st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True,
+        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch",
                      column_config={"difference": st.column_config.NumberColumn(format="%+.3f"),
                                     "p_value": st.column_config.NumberColumn(format="%.3f")})
     wd = s.get("webhook_deliveries", {})

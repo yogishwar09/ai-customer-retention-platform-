@@ -27,7 +27,7 @@ open_actions = actions[actions["status"].isin(["recommended", "approved", "in_pr
 pending_approval = (actions[(actions["status"] == "recommended") & (actions["requires_approval"] == 1)]
                     if not actions.empty else actions)
 dq_rate = (latest["data_quality_status"] != "passed").mean()
-fresh = pd.to_datetime(latest["scored_at"]).max()
+fresh = pd.to_datetime(latest["scored_at"], format="ISO8601").max()
 labels = db.labels()
 
 common.kpi_row([
@@ -60,7 +60,7 @@ with c1:
         hovertemplate="%{x} risk: %{y:,} customers<extra></extra>"))
     layout(fig, title="Customers by risk tier", ytitle="Customers")
     fig.update_yaxes(range=[0, tiers.max() * 1.18])
-    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
     st.caption(f"Tiers: high ≥ {cut['high']:.2f}, medium ≥ {cut['medium']:.2f} (model operating "
                "threshold), low below.")
 with c2:
@@ -75,7 +75,7 @@ with c2:
                            bgcolor="rgba(255,255,255,0.85)")
     layout(fig, title="Distribution of estimated churn risk", xtitle="Estimated churn probability",
            ytitle="Customers")
-    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
 c3, c4 = st.columns([1.35, 1])
 with c3:
@@ -96,7 +96,7 @@ with c3:
                       "avg risk %{customdata[1]:.0%}<extra></extra>"))
     layout(fig, title="Top segments by estimated revenue at risk", xtitle="Annualised revenue at risk (est.)")
     fig.update_xaxes(range=[0, seg["revenue_at_risk"].max() * 1.3])
-    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
     st.caption(f"Segments with fewer than {min_n} customers are hidden.")
 with c4:
     st.markdown("<div class='card'><h4>Action pipeline</h4>", unsafe_allow_html=True)
@@ -114,7 +114,7 @@ with c4:
             st.markdown(f"<div class='kv'><div>{name}</div><div style='text-align:right'>{n}</div></div>",
                         unsafe_allow_html=True)
     st.markdown("</div>", unsafe_allow_html=True)
-    if st.button("Open risk work queue →", use_container_width=True, type="primary"):
+    if st.button("Open risk work queue →", width="stretch", type="primary"):
         st.switch_page("app_pages/risk_queue.py")
 
 with st.expander("Metric definitions"):

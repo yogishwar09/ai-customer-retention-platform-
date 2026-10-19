@@ -90,7 +90,7 @@ view = q[["priority", "customer_id", "churn_probability", "risk_change", "risk_t
           "expected_value", "requires_approval", "action_status", "arm", "Contract", "tenure",
           "MonthlyCharges", "revenue_at_risk", "data_quality_status", "scored_at"]]
 event = st.dataframe(
-    view, hide_index=True, use_container_width=True, height=470,
+    view, hide_index=True, width="stretch", height=470,
     on_select="rerun", selection_mode="single-row",
     column_config={
         "priority": st.column_config.NumberColumn("#", width="small"),
