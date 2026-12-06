@@ -42,6 +42,7 @@ pages = {
     "Analyze": [
         page("app_pages/segments.py", "Segments & cohorts", ":material/donut_small:"),
         page("app_pages/model_lab.py", "Model lab", ":material/science:"),
+        page("app_pages/regression_lab.py", "Regression & forecasting", ":material/trending_up:"),
         page("app_pages/experiments.py", "Experiments & uplift", ":material/experiment:"),
     ],
     "Govern": [

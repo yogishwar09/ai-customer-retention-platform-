@@ -10,6 +10,9 @@ install:         ## Create .venv and install everything (Python 3.10-3.12)
 train:           ## Reproduce training, evaluation, model card and registry entry
 	$(PY) -m retentioniq.models.train
 
+regress:         ## Train regression models (bill, tenure, lifetime revenue) for the forecasting page
+	$(PY) -m retentioniq.models.regression
+
 samples:         ## Regenerate synthetic sample CSVs
 	$(PY) scripts/make_samples.py
 
@@ -37,4 +40,4 @@ models:          ## List registered models
 docker:          ## Build and run app + API with Docker Compose
 	docker compose up --build
 
-.PHONY: help install train samples seed app worker api test lint models docker
+.PHONY: help install train regress samples seed app worker api test lint models docker

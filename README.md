@@ -70,6 +70,7 @@ fresh host it trains a model and seeds the demo automatically on first start.
 | **Batch scoring** | Column mapping, row-level validation and error reports, synchronous or background scoring, results export, per-file drift |
 | **Segments & cohorts** | Observed churn with 95% intervals, minimum cohort size, contract × tenure heatmap |
 | **Model lab** | Model comparison, ROC/PR, calibration, threshold trade-offs, lift, precision@K, subgroup gaps |
+| **Regression & forecasting** | Six regressors (linear, ridge, lasso, random forest, gradient boosting, XGBoost) predict monthly bill, tenure and lifetime revenue; CV leaderboard, actual-vs-predicted and residual plots, permutation importance, ridge coefficients, partial dependence, 90% conformal prediction intervals; per-customer and portfolio revenue forecasts with a retention-programme simulator |
 | **Experiments & uplift** | Experiment registry, power analysis, two-proportion tests with CIs, held-out control groups; uplift (T-learner) simulation lab with Qini curves |
 | **Monitoring** | PSI drift by window or batch job, data-quality / score / integration alerts with runbooks, delayed-label performance |
 | **Governance** | Model lifecycle (candidate → staging → production with approval reason, rollback), champion-vs-challenger shadow scoring, retraining with feedback labels, model cards, audit log |
@@ -100,6 +101,18 @@ Logistic regression, random forest and XGBoost are compared with stratified CV; 
 within noise of each other. The subgroup check flags higher recall for senior citizens (0.90 vs
 0.73) for review before real-world use. Details: [reports/evaluation_report.md](reports/evaluation_report.md)
 and [reports/model_card.md](reports/model_card.md).
+
+## Regression models (held-out test set, n ≈ 1,400)
+
+| Target | Best model (by CV R²) | Test R² | Test MAE | 90% interval coverage |
+|---|---|---|---|---|
+| Monthly bill | Ridge | 0.999 | ≈ $0.8 | 90% |
+| Tenure | Lasso | 0.66 | ≈ 11.6 months | 91% |
+| Lifetime revenue (without tenure) | Gradient boosting | 0.75 | ≈ $760 | 90% |
+
+Leaky columns are excluded per target (TotalCharges ≈ tenure × MonthlyCharges). Revenue
+forecasts treat the churn probability as a monthly hazard: expected revenue in month *m* =
+bill × (1 − p)^m - an estimate, not an observed outcome. Run `make regress` to retrain.
 
 ## Architecture
 
