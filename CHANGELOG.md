@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.1.0 - 2026-12-07 - Regression models and revenue forecasting
+
+- New `retentioniq.models.regression`: six regressors (linear, ridge, lasso, random forest,
+  gradient boosting, XGBoost) for monthly bill, tenure and lifetime revenue, with leak-free
+  feature sets per target and model selection on 5-fold CV R² (never on the test split).
+- Held-out test metrics (R², adjusted R², MAE, RMSE, median AE, MAPE) and split-conformal 90%
+  prediction intervals with checked coverage; multiplicative intervals for lifetime revenue.
+- New **Regression & forecasting** page: leaderboard, actual-vs-predicted and residual
+  diagnostics, permutation importance, ridge coefficients, partial dependence, single-customer
+  predictions and a portfolio revenue forecast with a retention-programme simulator and CSV export.
+- Revenue forecasts treat the churn probability as a monthly hazard (labelled estimates).
+- `make regress` target; 12 new tests.
+
 ## 3.0.0 - 2026-10-12 - Multi-tenant platform, integrations and experimentation
 
 - Multi-tenant organisations with isolation enforced in the repository layer; SQLAlchemy storage
