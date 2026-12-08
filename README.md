@@ -126,12 +126,13 @@ Worker ───────┘   validate → score → explain →    └─�
 ```
 
 ```
-app.py, app_pages/, ui/    Streamlit app (sign-in, role-aware navigation, 14 pages)
+app.py, app_pages/, ui/    Streamlit app (sign-in, role-aware navigation, 15 pages)
 api/                       FastAPI app, schemas, auth / RBAC / rate-limit dependencies
 src/retentioniq/
   auth/                    Password hashing, roles and permissions
   data/  features/         Data contract and shared preprocessing
-  models/                  Train (incl. tuning + feedback labels), evaluate, registry, explain
+  models/                  Train (incl. tuning + feedback labels), evaluate, registry, explain,
+                           regression models and revenue forecasting
   decisioning/             Risk tiers, policy engine, action workflow
   experiments/             Registry, statistics, uplift modelling
   integrations/            Webhooks (signing, retries, SSRF guard), CRM exports
