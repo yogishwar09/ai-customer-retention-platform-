@@ -58,3 +58,20 @@ def test_revenue_math():
         rg.expected_revenue(np.array([100.0]), np.array([0.25]), 12)[0])
     assert rg.expected_revenue(np.array([50.0]), np.array([0.0]), 12)[0] == pytest.approx(600)
     assert rg.expected_revenue(np.array([50.0]), np.array([1.0]), 12)[0] == pytest.approx(0)
+
+
+def test_conformal_halfwidth_covers_requested_share():
+    residuals = np.arange(-50, 51, dtype=float)  # |r| spread evenly from 0 to 50
+    h = rg.conformal_halfwidth(residuals, coverage=0.9)
+    assert np.mean(np.abs(residuals) <= h) >= 0.9
+    assert h <= 50
+
+
+def test_intervals_additive_and_multiplicative():
+    low, high = rg.interval(np.array([10.0, 100.0]), 5.0, log_scale=False)
+    assert list(low) == [5.0, 95.0] and list(high) == [15.0, 105.0]
+    low, high = rg.interval(np.array([2.0]), 5.0, log_scale=False)
+    assert low[0] == 0.0  # never negative
+    low, high = rg.interval(np.array([100.0, 1000.0]), np.log(2), log_scale=True)
+    assert (low < [100.0, 1000.0]).all() and (high > [100.0, 1000.0]).all()
+    assert (high[1] - low[1]) > (high[0] - low[0])  # width scales with the prediction
